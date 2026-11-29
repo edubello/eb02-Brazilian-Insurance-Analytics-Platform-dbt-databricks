@@ -290,6 +290,5 @@ Databricks · Delta Lake · dbt · Data Quality · Dimensional Modeling · Analy
 **Eduardo Bello**
 
 - LinkedIn: [linkedin.com/in/eduardo-bello](https://linkedin.com/in/eduardo-bello)
-- GitHub: [github.com/YOUR_USERNAME](https://github.com/YOUR_USERNAME) <!-- CONFIRM the handle -->
-
+- GitHub: [github.com/edubello](https://github.com/edubello) 
 ⭐ If you found this project useful or interesting, consider leaving a star.
