@@ -13,22 +13,10 @@
 [![Analytics Engineering](https://img.shields.io/badge/Practice-Analytics%20Engineering-0D9488?style=flat-square)](https://docs.getdbt.com/guides/best-practices)
 [![Data Quality](https://img.shields.io/badge/Quality-Fail--Fast%20Gates%20%26%20Quarantine-D97706?style=flat-square)]()
 
-**Status: Em andamento (últ. atualização 24/11/2026)**
+**Status: Em andamento (últ. atualização 29/11/2026)**
 <br>
-**Fase Atual: Data Discovering & Source Analysis**
 
-Já concluído:
- Análise exploratória
- Validação de granularidade
- Identificação de regras de qualidade
- Mapeamento de relacionamentos
- <br>
-Próximos passos:
- Bronze Layer
- dbt Silver Layer
- Modelagem Dimensional
- Power BI
- 
+
 # 🛡️ Brazilian Insurance Analytics Platform
 
 Projeto de Engenharia de Dados construído com dados públicos da SUSEP e dados sintéticos para simular operações reais de seguradoras brasileiras.
@@ -38,6 +26,34 @@ O objetivo é demonstrar a construção de uma plataforma analítica moderna uti
 Desenvolver experiência prática no uso de dbt para transformar dados e conectar as áreas de engenharia e análise.
 
 ---
+
+## Documentação
+
+- docs/ROADMAP.md
+- docs/ARCHITECTURE.md
+- docs/SOURCE_ANALYSIS.md
+
+
+## Já concluído:
+
+
+- Análise exploratória
+- Validação de granularidade
+- Identificação de regras de qualidade
+- Mapeamento de relacionamentos
+ <br>
+
+
+ 
+## Próximos passos:
+- Bronze Layer
+- dbt Silver Layer
+- Modelagem Dimensional
+- Power BI
+ 
+ <br>
+ <br>
+
 
 ## 🎯 Problema de Negócio
 
