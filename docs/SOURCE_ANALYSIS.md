@@ -1,104 +1,121 @@
-# Brazilian Insurance Analytics Platform
+# 🔎 Source Analysis
 
-Discovery & Data Profiling Report
+## Brazilian Insurance Analytics Platform
 
-Data Source:
-SUSEP
+Documentação da fase de **Data Discovery e Source Analysis** realizada sobre os dados públicos da SUSEP.
 
-Stack:
-Databricks | Delta Lake | dbt | Power BI
+O objetivo desta etapa foi compreender a estrutura dos dados antes da implementação da arquitetura analítica baseada em:
 
-Author:
-Eduardo Bello
-
----
-
-# Visão Geral
-
-Este documento registra a fase de descoberta e análise exploratória dos dados que servirão de base para a construção da Brazilian Insurance Analytics Platform.
-
-O projeto tem como objetivo desenvolver uma plataforma analítica moderna utilizando dados públicos da SUSEP, Databricks, Delta Lake, dbt, modelagem dimensional, testes automatizados e práticas de Analytics Engineering.
-
-A proposta do projeto não é apenas demonstrar habilidades técnicas em ferramentas específicas, mas reproduzir a forma como equipes de dados atuam em ambientes corporativos reais: compreendendo o problema, explorando as fontes de dados, validando hipóteses, identificando problemas de qualidade e construindo soluções fundamentadas em evidências.
+- Databricks
+- Delta Lake
+- dbt
+- Power BI
 
 ---
 
-# Objetivo da Fase de Descoberta
+# 🎯 Objetivos da Fase
 
-Antes de iniciar qualquer modelagem ou transformação, foi definida uma etapa específica para responder as seguintes perguntas:
+Antes da construção das camadas Bronze, Silver e Gold, esta etapa buscou responder às seguintes perguntas:
 
 - O que representa cada arquivo?
-- Como os datasets se relacionam?
 - Qual é a granularidade dos dados?
-- Quais campos representam dimensões?
-- Quais campos representam métricas?
-- Existem problemas de qualidade de dados?
-- Existem anomalias históricas?
-- Qual arquitetura analítica melhor representa esses dados?
-
-A intenção foi evitar um erro comum em projetos de dados: construir modelos analíticos antes de compreender a estrutura real das fontes.
+- Quais tabelas representam dimensões?
+- Quais tabelas representam fatos?
+- Existem problemas de qualidade?
+- Quais regras de transformação serão necessárias?
+- Como deve ser o modelo conceitual inicial?
 
 ---
 
-# Contexto do Projeto
+# 📦 Escopo Analisado
 
-O projeto utiliza dados públicos da SUSEP (Superintendência de Seguros Privados), órgão responsável pela supervisão do mercado segurador brasileiro.
+Após inventário das fontes disponibilizadas pela SUSEP, foi definido que a primeira versão do projeto terá foco exclusivamente no mercado de seguros.
 
-A ideia surgiu a partir da combinação de três fatores:
+## Arquivos principais
 
-1. Interesse em aprofundar conhecimentos em Databricks e Analytics Engineering.
-2. Construção de um projeto relevante para portfólio.
-3. Experiência profissional prévia no mercado segurador.
-
----
-
-# Arquitetura Planejada
-
-Arquitetura alvo:
+### Dimensões
 
 ```text
-Fonte SUSEP
-
-      ↓
-
-Landing
-
-      ↓
-
-Bronze (Delta)
-
-      ↓
-
-Silver (dbt)
-
-      ↓
-
-Gold (Star Schema)
-
-      ↓
-
-Power BI
-
-      ↓
-
-Camada Analítica
+Ses_cias.csv
+Ses_ramos.csv
+ses_gruposramos.csv
 ```
 
-Contudo, antes da implementação da arquitetura foi criada uma fase de descoberta para compreender a estrutura real dos dados.
+### Fato
+
+```text
+Ses_seguros.csv
+```
 
 ---
 
-# Fontes de Dados
+# 📚 Inventário da Fonte
 
-Foram identificados três arquivos principais.
+A base da SUSEP disponibiliza aproximadamente 40 arquivos distribuídos em diferentes domínios.
+
+## Seguros
+
+```text
+Ses_seguros
+SES_UF2
+SES_ValoresMovRamos
+Ses_rmovram
+ses_provramos
+Ses_ramos
+ses_gruposramos
+```
+
+## Empresas
+
+```text
+Ses_cias
+Ses_grupos_economicos
+Ses_part_acion
+Ses_Administradores
+ses_contatos
+Ses_dependencias
+```
+
+## Provisões e Solvência
+
+```text
+Ses_prov
+SES_prov_segprev
+Ses_seg_prov_det
+Ses_pl_margem
+Ses_limite_ret
+LimiteRetProxVig
+```
+
+## Resseguros
+
+```text
+Ses_Cessoes_Recebidas
+SES_VALORESRESMOVGRUPOS
+```
+
+## Previdência e Capitalização
+
+```text
+ses_pgbl_*
+ses_vgbl_*
+ses_prev_*
+ses_cap_*
+```
 
 ---
 
-## ses_cias.csv
+# 🏗️ Estrutura Identificada
 
-Contém informações cadastrais das seguradoras.
+## Dimensão Seguradora
 
-Campos identificados:
+**Arquivo**
+
+```text
+Ses_cias.csv
+```
+
+**Campos**
 
 ```text
 Coenti
@@ -107,47 +124,63 @@ Cogrupo
 Nogrupo
 ```
 
-Hipótese inicial:
-
-```text
-Dimensão de Seguradoras
-```
-
 ---
 
-## ses_ramos.csv
+## Dimensão Ramo
 
-Contém os ramos de seguros supervisionados pela SUSEP.
+**Arquivo**
 
-Campos identificados:
+```text
+Ses_ramos.csv
+```
+
+**Campos**
 
 ```text
 coramo
 noramo
 ```
 
-Hipótese inicial:
+---
+
+## Dimensão Grupo de Ramos
+
+**Arquivo**
 
 ```text
-Dimensão de Ramos
+ses_gruposramos.csv
+```
+
+**Campos**
+
+```text
+GRACODIGO
+GRANOME
 ```
 
 ---
 
-## ses_seguros.csv
+## Fato Principal
 
-Tabela principal contendo métricas financeiras e operacionais.
+**Arquivo**
 
-Campos identificados:
+```text
+Ses_seguros.csv
+```
+
+**Campos de negócio**
 
 ```text
 damesano
 coenti
 cogrupo
 coramo
+```
 
+**Métricas**
+
+```text
 premio_direto
-premio_de_seguros
 premio_retido
 premio_ganho
 
@@ -157,52 +190,16 @@ sinistro_ocorrido
 
 desp_com
 receita_resseguro
-
-e outras métricas
-```
-
-Hipótese inicial:
-
-```text
-Tabela Fato
+rvne
 ```
 
 ---
 
-# Análise Estrutural
+# 📐 Granularidade
 
-## Quantidade de Registros
+A seguinte combinação foi analisada:
 
-### Seguradoras
-
-```text
-770 registros
-```
-
-### Ramos
-
-```text
-161 registros
-```
-
-### Seguros
-
-```text
-1.818.607 registros
-```
-
-A diferença de volume entre as tabelas sugeriu desde o início uma estrutura dimensional clássica.
-
----
-
-# Descoberta 1
-## Identificação da Granularidade da Fato
-
-Uma das primeiras análises realizadas teve como objetivo identificar o que cada linha da tabela principal representa.
-
-Foi testada a unicidade da combinação:
-
-```text
+```python
 damesano
 coenti
 coramo
@@ -214,355 +211,307 @@ Resultado:
 0 registros duplicados
 ```
 
-Conclusão:
-
-Cada linha representa:
+✅ Granularidade confirmada
 
 ```text
-1 Mês
+1 linha
+
+=
+
+1 mês
 +
-1 Seguradora
+1 seguradora
 +
-1 Ramo
-```
-
-Essa descoberta permitiu definir a granularidade da futura tabela fato.
-
----
-
-# Descoberta 2
-## Identificação das Dimensões
-
-Foi realizada uma análise dos relacionamentos potenciais.
-
-Resultado:
-
-```text
-ses_cias
-   |
-   |
-   +---- coenti ----+
-                    |
-                    |
-              ses_seguros
-                    |
-                    |
-   +---- coramo ----+
-   |
-   |
-ses_ramos
-```
-
-Isso confirmou a hipótese de uma estrutura dimensional composta por:
-
-```text
-Dimensão Seguradora
-
-Dimensão Ramo
-
-Dimensão Tempo
-
-Tabela Fato de Seguros
+1 ramo
 ```
 
 ---
 
-# Descoberta 3
-## Problema de Integridade Referencial entre Seguradoras e Fato
+# 🧪 Validação dos Relacionamentos
 
-Foi realizada a validação referencial entre:
+## Seguradoras
+
+Relacionamento validado entre:
 
 ```text
-ses_seguros.coenti
+Ses_seguros.coenti
 ```
 
 e
 
 ```text
-ses_cias.Coenti
+Ses_cias.Coenti
 ```
 
-Resultado inicial:
-
-```text
-281 códigos sem correspondência
-```
-
-A princípio a hipótese era de divergência de chave ou problemas na fonte.
-
----
-
-# Descoberta 4
-## Investigação de Comprimento dos Códigos
-
-Ao inspecionar o comprimento dos campos:
-
-### Dimensão
-
-```text
-Coenti
-```
-
-Comprimento:
-
-```text
-10 caracteres
-```
-
-### Fato
-
-```text
-coenti
-```
-
-Comprimento:
-
-```text
-5 caracteres
-```
-
-Visualmente os códigos eram idênticos.
-
-Porém os comprimentos divergiam.
-
----
-
-# Descoberta 5
-## Identificação de Espaços em Branco
-
-Foi realizada inspeção detalhada dos códigos.
-
-A investigação demonstrou que a dimensão de seguradoras armazenava códigos preenchidos com espaços à direita.
-
-Exemplo conceitual:
-
-```text
-"01007     "
-```
-
-enquanto a fato possuía:
-
-```text
-"01007"
-```
-
----
-
-# Descoberta 6
-## Validação da Hipótese
-
-Foi aplicada a função:
-
-```sql
-TRIM()
-```
-
-nos campos utilizados no relacionamento.
-
-Resultado:
+### Resultado inicial
 
 ```text
 281 seguradoras órfãs
-↓
-0 seguradoras órfãs
 ```
 
-Conclusão:
+### Investigação
 
-A integridade referencial era válida.
+Foi identificado que os códigos possuíam formatos diferentes devido à existência de espaços em branco à direita.
 
-O problema estava na qualidade da formatação da chave.
-
----
-
-# Regra de Negócio Identificada
-
-Toda utilização de:
-
-```text
-Coenti
-```
-
-deverá aplicar:
+### Tratamento
 
 ```sql
 TRIM(Coenti)
 ```
 
-na futura camada Silver.
+### Resultado final
+
+```text
+281 órfãos
+↓
+0 órfãos
+```
+
+✅ Integridade referencial validada.
 
 ---
 
-# Descoberta 7
-## Problema Similar na Dimensão de Ramos
+## Ramos
 
-O mesmo processo foi aplicado ao campo:
-
-```text
-coramo
-```
-
-Resultado:
-
-Dimensão:
+Relacionamento validado entre:
 
 ```text
-161 códigos
+Ses_seguros.coramo
 ```
 
-Todos com comprimento:
+e
 
 ```text
-10 caracteres
+Ses_ramos.coramo
 ```
 
-Fato:
+### Resultado inicial
 
-```text
-216 códigos distintos
-```
+Foram identificados códigos sem correspondência.
 
-Com comprimento:
-
-```text
-4 caracteres
-```
-
-Além de um código nulo identificado.
-
----
-
-# Descoberta 8
-## Aplicação de TRIM em Ramos
-
-A aplicação de:
+### Tratamento
 
 ```sql
 TRIM(coramo)
 ```
 
-reduziu significativamente os problemas de relacionamento.
+### Resultado
 
-Contudo, alguns códigos continuaram sem correspondência.
+A maioria dos registros foi reconciliada.
+
+Entretanto permaneceram:
+
+```text
+60 códigos sem correspondência
+```
+
+---
+
+# 🔍 Descobertas
+
+## Finding #001
+
+Os campos chave necessitam tratamento de espaços em branco.
+
+Campos impactados:
+
+```text
+Coenti
+coramo
+```
+
+---
+
+## Finding #002
+
+A estrutura dos ramos possui múltiplos níveis de classificação.
+
+Foram encontrados registros associados a:
+
+```text
+Grupo de Ramos
+```
+
+e
+
+```text
+Ramos
+```
+
+---
+
+## Finding #003
+
+Parte dos códigos inicialmente classificados como órfãos pertencem à tabela:
+
+```text
+ses_gruposramos
+```
 
 Exemplos:
 
 ```text
+11
 12
+13
+15
+17
+21
+22
+```
+
+---
+
+## Finding #004
+
+Após o cruzamento entre:
+
+```text
+Ses_ramos
+
++
+
+ses_gruposramos
+```
+
+permaneceram:
+
+```text
+53 códigos sem classificação identificada
+```
+
+Exemplos:
+
+```text
+23
+31
+33
 34
-72
-82
-85
+35
+36
+37
+...
 ```
+
+Esses registros foram documentados para investigação futura.
 
 ---
 
-# Descoberta 9
-## Possível Evolução Histórica dos Ramos
-
-Ao investigar o código:
+# 🏛️ Modelo Conceitual Inicial
 
 ```text
-12
+                DIM_TEMPO
+                     |
+                     |
+                     |
+DIM_SEGURADORA --- FACT_SEGUROS --- DIM_RAMO
+                          |
+                          |
+                          |
+                   DIM_GRUPO_RAMO
 ```
 
-foram encontrados registros válidos na tabela de fatos.
+---
 
-Exemplo:
+# ✅ Regras Confirmadas para Silver Layer
+
+## Padronização
+
+```sql
+TRIM(Coenti)
+TRIM(coramo)
+```
+
+---
+
+## Validações
 
 ```text
-damesano = 200008
+coenti IS NOT NULL
+
+coramo IS NOT NULL
+
+damesano IS NOT NULL
 ```
-
-envolvendo diversas seguradoras.
-
-Isso demonstra que:
-
-- o código existia operacionalmente;
-- não se trata de erro de leitura;
-- não se trata de um registro isolado.
 
 ---
 
-# Hipótese Atual
-
-A hipótese mais forte neste momento é:
+## Integridade Referencial
 
 ```text
-A tabela fato contém códigos históricos
-que não estão presentes na tabela
-moderna de domínio de ramos.
+coenti → Ses_cias
+
+coramo → Ses_ramos
 ```
 
-Possíveis explicações:
+---
 
-- mudança regulatória;
-- recodificação dos ramos;
-- descontinuação de categorias;
-- atualização do catálogo de domínio.
+# ⚠️ Pontos em Aberto
 
-Essa hipótese ainda está em investigação.
+## Ramos sem classificação
+
+Ainda existem:
+
+```text
+53 códigos
+```
+
+sem correspondência identificada.
+
+A investigação foi registrada para etapas futuras.
+
+Atualmente não representa impedimento para avanço da arquitetura.
 
 ---
 
-# Resultado da Fase Atual
+# 🤖 Uso de IA Durante a Descoberta
 
-Até o momento foi possível:
+Durante esta fase foi utilizado um assistente de IA como parceiro de reflexão técnica.
 
-✅ Compreender a estrutura das fontes.
+A IA foi utilizada para:
 
-✅ Identificar dimensões e fatos.
+- levantar hipóteses;
+- sugerir validações;
+- organizar descobertas;
+- estruturar documentação;
+- apoiar a investigação.
 
-✅ Definir a granularidade dos dados.
+Todas as decisões e conclusões foram validadas através da análise dos próprios dados.
 
-✅ Validar integridade referencial.
-
-✅ Identificar problemas de qualidade.
-
-✅ Descobrir regras de padronização.
-
-✅ Levantar hipóteses históricas sobre o domínio de seguros.
-
-✅ Produzir documentação técnica baseada em evidências.
+O uso da IA acelerou a exploração sem substituir a análise crítica necessária para compreensão da fonte.
 
 ---
 
-# Próximas Etapas
+# 🚀 Encerramento da Discovery
 
-## Source Analysis
+A fase de Discovery é considerada concluída.
 
-- Concluir análise dos códigos históricos de ramo.
-- Formalizar catálogo de regras identificadas.
+## Critérios atendidos
 
-## Bronze
-
-- Persistir os dados em tabelas Delta.
-- Preservar o dado original sem transformações.
-
-## Silver
-
-- Aplicar TRIM nas colunas identificadas.
-- Padronizar formatos.
-- Implementar regras de qualidade.
-
-## Gold
-
-- Construir modelo dimensional.
-- Criar dimensões conformadas.
-- Implementar tabela fato de seguros.
-
-## Analytics
-
-- Construir camada semântica.
-- Desenvolver indicadores de negócio.
-- Disponibilizar dashboards Power BI.
+- [x] Fonte compreendida
+- [x] Escopo definido
+- [x] Inventário realizado
+- [x] Granularidade identificada
+- [x] Dimensões identificadas
+- [x] Fato principal identificada
+- [x] Regras de qualidade catalogadas
+- [x] Modelo conceitual definido
+- [x] Riscos documentados
 
 ---
 
-# Lições Aprendidas
+# 🎯 Próxima Fase
 
-A principal conclusão desta fase foi a importância de investir tempo na compreensão das fontes antes de iniciar a modelagem.
+```text
+Sprint 02
+Bronze Layer Design
+```
 
-Diversos problemas de qualidade e características históricas dos dados só foram descobertos porque a análise começou pela exploração dos dados e não pela implementação das transformações.
+Objetivos:
 
-Essa abordagem permitiu construir hipóteses fundamentadas, documentar comportamentos da fonte e reduzir significativamente os riscos de modelagem incorreta nas etapas seguintes.
+- Modelagem Bronze
+- Definição de tipos
+- Estratégia Delta Lake
+- Estratégia de carga
+- Mapeamento Origem → Bronze
+- Definição da Silver Layer
