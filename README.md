@@ -15,6 +15,7 @@
 [![Data Quality](https://img.shields.io/badge/Quality-Fail--Fast%20Gates%20%26%20Quarantine-D97706?style=flat-square)](#-estratégia-de-qualidade-de-dados-planejada)
 
 **Status:** 🚧 Em andamento (últ. atualização: 29/11/2026)
+<br>
 **Fase atual:** Data Discovery & Source Analysis ✅ concluída → iniciando Bronze Layer
 
 ---
