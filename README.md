@@ -67,17 +67,82 @@ O objetivo é construir uma plataforma analítica moderna com arquitetura Medall
 - [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md)
 
 ---
-
 ## 🔍 Principais achados do Discovery
 
-<!-- PREENCHER: resuma 3 a 5 achados reais da sua análise. Exemplos do que mostrar: -->
+### 📐 Granularidade
 
-- **Granularidade:** _(ex.: qual é o grão das tabelas de prêmios e sinistros da SUSEP?)_
-- **Qualidade:** _(ex.: principais problemas encontrados: nulos, duplicidades, inconsistências de código)_
-- **Relacionamentos:** _(ex.: chaves que ligam seguradora, ramo e período)_
-- **Decisões tomadas:** _(ex.: o que foi decidido a partir dessas descobertas)_
+A tabela principal (`Ses_seguros.csv`) apresentou granularidade consistente:
 
-Detalhes completos em [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md).
+```text
+1 linha
+=
+1 mês
++
+1 seguradora
++
+1 ramo
+```
+
+A combinação `(damesano, coenti, coramo)` não apresentou registros duplicados, validando o grão da futura tabela fato.
+
+---
+
+### 🧹 Qualidade dos Dados
+
+Durante a análise foram identificados problemas de formatação nas chaves utilizadas nos relacionamentos.
+
+Principais achados:
+
+- espaços em branco à direita em `Coenti` e `coramo`;
+- 281 registros inicialmente classificados como órfãos devido à inconsistência de formatação das chaves;
+- existência de códigos de ramo sem correspondência imediata nas tabelas de domínio;
+- presença de valores nulos em parte dos códigos de ramo.
+
+A aplicação de `TRIM()` eliminou completamente os órfãos relacionados às seguradoras.
+
+---
+
+### 🔗 Relacionamentos
+
+Os principais relacionamentos identificados foram:
+
+```text
+Ses_cias
+    |
+    |-- coenti
+    |
+Ses_seguros
+    |
+    |-- coramo
+    |
+Ses_ramos
+
+ses_gruposramos
+    |
+    |-- GRACODIGO
+```
+
+As tabelas de domínio suportam a construção das dimensões:
+
+- Seguradora
+- Ramo
+- Grupo de Ramos
+- Tempo
+
+---
+
+### 🏗️ Decisões Arquiteturais
+
+Com base nas descobertas da fase Discovery, foram definidas as seguintes decisões:
+
+- utilizar `Ses_seguros.csv` como fato principal da primeira versão do projeto;
+- implementar padronização de chaves na Silver Layer através de `TRIM()`;
+- modelar inicialmente as dimensões Seguradora, Ramo, Grupo de Ramos e Tempo;
+- registrar os códigos de ramo sem domínio identificado para investigação futura;
+- encerrar a fase Discovery e iniciar o desenho da Bronze Layer.
+
+📄 Detalhes completos em [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md).
+
 
 ---
 
