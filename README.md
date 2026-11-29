@@ -141,6 +141,8 @@ Com base nas descobertas da fase Discovery, foram definidas as seguintes decisõ
 - registrar os códigos de ramo sem domínio identificado para investigação futura;
 - encerrar a fase Discovery e iniciar o desenho da Bronze Layer.
 
+
+
 📄 Detalhes completos em [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md).
 
 
