@@ -69,16 +69,83 @@ The goal is to build a modern analytics platform using Medallion architecture (B
 
 ---
 
-## 🔍 Key Discovery Findings
+### 🔍 Key Discovery Findings
 
-<!-- TO FILL: summarize 3 to 5 real findings from your analysis. -->
+#### 📐 Granularity
 
-- **Granularity:** _(e.g., what is the grain of SUSEP premium and claims tables?)_
-- **Quality:** _(e.g., main issues found: nulls, duplicates, code inconsistencies)_
-- **Relationships:** _(e.g., keys linking insurer, line of business and period)_
-- **Decisions:** _(e.g., what was decided based on these findings)_
+The main business table (`Ses_seguros.csv`) presented a consistent grain:
 
-Full details in [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md).
+```text
+1 row
+=
+1 month
++
+1 insurer
++
+1 line of business
+```
+
+No duplicate records were found for the combination `(damesano, coenti, coramo)`, validating the future fact table grain.
+
+---
+
+#### 🧹 Data Quality
+
+Several data quality issues were identified during the exploration phase.
+
+Key findings:
+
+- trailing spaces in `Coenti` and `coramo`;
+- 281 records initially classified as orphan records due to formatting inconsistencies;
+- line-of-business codes without an immediate match in domain tables;
+- presence of null values in part of the line-of-business codes.
+
+Applying `TRIM()` fully resolved the orphan insurer records.
+
+---
+
+#### 🔗 Relationships
+
+The primary relationships identified were:
+
+```text
+Ses_cias
+    |
+    |-- coenti
+    |
+Ses_seguros
+    |
+    |-- coramo
+    |
+Ses_ramos
+
+ses_gruposramos
+    |
+    |-- GRACODIGO
+```
+
+These domains support the initial dimensions:
+
+- Insurer
+- Line of Business
+- Line-of-Business Group
+- Time
+
+---
+
+#### 🏗️ Architecture Decisions
+
+Based on the Discovery findings, the following decisions were made:
+
+- use `Ses_seguros.csv` as the primary fact table;
+- standardize keys in the Silver Layer using `TRIM()`;
+- model Insurer, Line of Business, Line-of-Business Group and Time dimensions;
+- document unidentified line-of-business codes for future investigation;
+- close the Discovery phase and begin Bronze Layer design.
+
+
+📄 Full details available in [SOURCE_ANALYSIS](docs/SOURCE_ANALYSIS.md).
+
 
 ---
 
